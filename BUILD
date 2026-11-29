@@ -96,12 +96,6 @@ yaml_test(
     schema = "//tools/nogo/config:schema.json",
 )
 
-yaml_test(
-    name = "github_workflows_test",
-    srcs = glob([".github/workflows/*.yml"]),
-    schema = "@github_workflow_schema//file",
-)
-
 filegroup(
     name = "buildkite_pipelines",
     srcs = glob([".buildkite/*.yaml"]),

@@ -103,12 +103,6 @@ http_file(
     urls = ["https://raw.githubusercontent.com/buildkite/pipeline-schema/f7a0894074d194bcf19eec5411fec0528f7f4180/schema.json"],
 )
 
-http_file(
-    name = "github_workflow_schema",
-    sha256 = "7499ccb3e75975504ea1ee7c70291e0c9f6c1f684678091d013061fe263e3ddb",
-    urls = ["https://raw.githubusercontent.com/SchemaStore/schemastore/166136b96a14f103a948053903e9339e63ad9170/src/schemas/json/github-workflow.json"],
-)
-
 # Root certificates.
 #
 # Note that the sha256 hash is omitted here intentionally. This should not be
