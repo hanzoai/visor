@@ -38,3 +38,23 @@ There are a few other interesting variations for image and integration tests:
 
 The test will build runsc, configure it with your local docker, restart
 `dockerd`, and run tests. The location for runsc logs is printed to the output.
+
+### Visor runtime smoke test
+
+On Linux, build and register the Visor `runsc` binary with Docker using the
+[source build instructions](../README.md#installing-from-source). Then run:
+
+```sh
+docker pull busybox:1.37
+./test/visor-smoke.sh
+```
+
+The script requires Bash, Docker, and `timeout`. Set `VISOR_RUNTIME` to the
+registered runtime name if it differs from `runsc`. Set `VISOR_SMOKE_IMAGE` to
+use a locally available BusyBox image digest.
+
+The test checks CPU time and virtual memory limits for individual processes.
+It uses a temporary internal Docker network as a control, then checks that a
+sandbox started with `--network none` cannot reach the same peer. It verifies
+workload exit and removal of the test containers and network. The root test
+suite covers container-wide cgroup configuration.
