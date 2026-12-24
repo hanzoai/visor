@@ -17,6 +17,7 @@ package fuse
 import (
 	"os"
 	"path/filepath"
+	"sync/atomic"
 	"testing"
 
 	"golang.org/x/sys/unix"
@@ -35,6 +36,12 @@ type testFUSEServer struct {
 	backDir   string
 	nextFh    uint64
 	openFiles map[uint64]*os.File
+
+	// FUSE_FSYNC accounting for fsync_test.go.
+	fsyncCount     atomic.Int32
+	fdatasyncCount atomic.Int32
+	fsyncDone      atomic.Int32
+	fsyncErrno     atomic.Int32
 }
 
 func newTestFUSEServer(fd int, backDir string) *testFUSEServer {
@@ -91,6 +98,8 @@ func (s *testFUSEServer) handleRequest(hdr *linux.FUSEHeaderIn, payload []byte) 
 		return s.handleWrite(hdr, payload)
 	case linux.FUSE_FLUSH:
 		return s.replyOK(hdr)
+	case linux.FUSE_FSYNC:
+		return s.handleFsync(hdr, payload)
 	case linux.FUSE_RELEASE:
 		return s.handleRelease(hdr, payload)
 	case linux.FUSE_ACCESS:

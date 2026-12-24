@@ -185,10 +185,25 @@ func (fd *fileDescription) Sync(ctx context.Context, opts vfs.SyncOptions) error
 		Fh:         fd.Fh,
 		FsyncFlags: syncFlags,
 	}
-	// Ignoring errors and FUSE server replies is analogous to Linux's behavior.
+	// Wait for the FUSE server to reply before reporting success. fsync(2) and
+	// fdatasync(2) promise that the data is durable once they return, so
+	// returning before the daemon has finished its FUSE_FSYNC would acknowledge
+	// writes that the daemon has not made durable yet (for example writes that
+	// are still only in the daemon's buffers or not yet uploaded to remote
+	// storage). Errors from the daemon, such as EIO, must reach the caller.
 	req := fs.conn.NewRequest(auth.CredentialsFromContext(ctx), pidFromContext(ctx), inode.nodeID, linux.FUSE_FSYNC, &in)
-	// The reply will be ignored since no callback is defined in asyncCallBack().
-	fs.conn.CallAsync(ctx, req)
+	res, err := fs.conn.Call(ctx, req)
+	if err != nil {
+		return err
+	}
+	if err := res.Error(); err != nil {
+		// Linux treats ENOSYS as "the server does not implement fsync" and
+		// reports success.
+		if linuxerr.Equals(linuxerr.ENOSYS, err) {
+			return nil
+		}
+		return err
+	}
 	return nil
 }
 

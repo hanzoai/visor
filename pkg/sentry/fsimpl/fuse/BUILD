@@ -111,6 +111,7 @@ go_test(
     srcs = [
         "connection_test.go",
         "dev_test.go",
+        "fsync_test.go",
         "host_connection_integration_test.go",
         "host_connection_test.go",
         "utils_test.go",
@@ -127,6 +128,7 @@ go_test(
         "//pkg/sentry/fsimpl/testutil",
         "//pkg/sentry/kernel",
         "//pkg/sentry/kernel/auth",
+        "//pkg/sentry/ktime",
         "//pkg/sentry/vfs",
         "//pkg/usermem",
         "//pkg/waiter",
